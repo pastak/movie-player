@@ -149,7 +149,7 @@ const SenarioPlayer: React.FC<{senario: FileInfo[]}> = ({senario}) => {
             />
           }
           case 'website': {
-            return <iframe key={target.id} {...commonProps} style={{...fullScreenStyle, display}}/>
+            return <iframe key={target.id} {...commonProps} allow="translator" style={{...fullScreenStyle, display}}/>
           }
           default:
             return null;
@@ -170,7 +170,7 @@ const SenarioPlayer: React.FC<{senario: FileInfo[]}> = ({senario}) => {
       />
     }
     {
-      injected?.type === 'website' && <iframe key='injected-website' src={injected.url} style={{...fullScreenStyle, display: 'block'}} />
+      injected?.type === 'website' && <iframe key='injected-website' src={injected.url} allow="translator" style={{...fullScreenStyle, display: 'block'}} />
     }
       <iframe key='futa' src={futa} style={{...fullScreenStyle, display: showFuta ? 'block' : 'none'}} />
   </>
