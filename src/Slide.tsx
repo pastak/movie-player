@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { YapcBackground, yapcColors, yapcFontFamily } from './YapcBackground';
 
-const endpoint = 'https://script.google.com/macros/s/AKfycbxT-x70e0ZKzDWAY8EN0zBqCL5jr8eOPBYazA30E8UvoQSmkbBz8VbvYgmJeY01UrL5oQ/exec'
+const endpoint = 'https://script.google.com/macros/s/AKfycbye0wMsa3VBaePtdk-BKNVu1eJ1ru8sBe4TOyTUIb9688fjU3BEoRbTi4ogirVHDvu9Mg/exec'
 
 const updateIntervalSec = 30;
 
