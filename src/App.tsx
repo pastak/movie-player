@@ -46,12 +46,11 @@ const savedVideos: [string, string][] = [
   ['hireroo.mp4', 'ハイヤールー'],
 ];
 
-const leaderboardUrl = 'https://perlbatross.kayac.com/contest/2026tokyo/broadcast/leaderboard';
-const leaderboardDurationSec = 15;
-// 初期状態で、リーダーボードを挟むまでに流すCMの本数
+const defaultNoticePath = '/movie-player/slide.html?type=notice&number=0';
+// 初期状態で、お知らせを挟むまでに流すCMの本数
 const defaultVideoBlocks = [4, 4, 5];
 
-// 初期状態のシナリオ。CMを数本ずつ流し、その合間にリーダーボードを表示する
+// 初期状態のシナリオ。CMを数本ずつ流し、その合間にお知らせを表示する
 function createDefaultFiles(): FileInfo[] {
   const files: FileInfo[] = [];
   let index = 0;
@@ -60,7 +59,7 @@ function createDefaultFiles(): FileInfo[] {
       files.push({url: '/video/' + name, id: crypto.randomUUID(), type: 'video'});
     }
     index += count;
-    files.push({url: leaderboardUrl, id: crypto.randomUUID(), type: 'website', durationSec: leaderboardDurationSec});
+    files.push(website(defaultNoticePath));
   }
   return files;
 }
