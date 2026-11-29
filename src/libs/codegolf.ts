@@ -20,7 +20,7 @@ export type CodegolfTimer = Readonly<{
 export type CodegolfState = Readonly<{
   qrText: string,
   challenger: string,
-  // 挑戦者の紹介文。1行が箇条書きの1項目になる
+  // 挑戦者の紹介文。入力されたまま表示する
   intro: string,
   // true なら挑戦者名の代わりに紹介文を表示する
   showIntro: boolean,
@@ -135,10 +135,6 @@ export function useCodegolfDisplayState(): CodegolfState {
 export function getRemainingSec(timer: CodegolfTimer, now: number): number {
   if (timer.endAt === null) return timer.remainingSec;
   return Math.max(0, Math.ceil((timer.endAt - now) / 1000));
-}
-
-export function getIntroLines(state: CodegolfState): string[] {
-  return state.intro.split('\n').map(line => line.trim()).filter(line => line !== '');
 }
 
 export function formatTime(sec: number): string {

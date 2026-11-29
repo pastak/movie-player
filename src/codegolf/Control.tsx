@@ -80,7 +80,7 @@ export const Control = () => {
       value={state.challenger}
       onChange={e => update(prev => ({...prev, challenger: e.target.value}))}
     />
-    <div style={{marginTop: 8}}>紹介文（1行が箇条書きの1項目。3行程度まで）</div>
+    <div style={{marginTop: 8}}>紹介文（入力したまま表示。長いと文字が小さくなります）</div>
     <textarea
       rows={3}
       value={state.intro}

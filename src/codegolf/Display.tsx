@@ -1,4 +1,5 @@
-import { formatTime, getIntroLines, sortEntries, useCodegolfDisplayState, useRemainingSec } from "../libs/codegolf";
+import { useLayoutEffect, useRef } from "react";
+import { formatTime, sortEntries, useCodegolfDisplayState, useRemainingSec } from "../libs/codegolf";
 import { YapcBackground } from "../YapcBackground";
 import { QrCode } from "./QrCode";
 import styles from './Codegolf.module.css';
@@ -6,6 +7,29 @@ import styles from './Codegolf.module.css';
 const rankingSize = 8;
 // 残り時間がこの秒数以下になったら色を変える
 const warningSec = 30;
+// 紹介文の文字サイズ（vw）。枠に収まるまで最大から少しずつ小さくする
+const introFontSize = {max: 1.5, min: 0.6, step: 0.05};
+
+// 紹介文を入力されたまま全文表示する。長いときは枠に収まるよう文字を小さくする
+const Intro = ({text}: {text: string}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = ref.current;
+      if (!el) return;
+      let size = introFontSize.max;
+      el.style.fontSize = `${size}vw`;
+      while (el.scrollHeight > el.clientHeight && size > introFontSize.min) {
+        size -= introFontSize.step;
+        el.style.fontSize = `${size}vw`;
+      }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [text]);
+  return <div ref={ref} className={styles.intro}>{text}</div>;
+}
 
 export const Display = () => {
   const state = useCodegolfDisplayState();
@@ -15,8 +39,8 @@ export const Display = () => {
     styles.panel,
     remainingSec === 0 ? styles.timerFinished : remainingSec <= warningSec ? styles.timerWarning : ''
   ].join(' ');
-  const introLines = getIntroLines(state);
-  const showIntro = state.showIntro && introLines.length > 0;
+  const intro = state.intro.trim();
+  const showIntro = state.showIntro && intro !== '';
 
   return <div className={styles.screen}>
     <YapcBackground />
@@ -29,9 +53,7 @@ export const Display = () => {
       {
         showIntro ? <>
           <div className={styles.label}>{state.challenger || '現在の挑戦者'}</div>
-          <ul className={styles.intro}>
-            {introLines.map((line, index) => <li key={index}>{line}</li>)}
-          </ul>
+          <Intro text={intro} />
         </> : <>
           <div className={styles.label}>現在の挑戦者</div>
           <div className={styles.challengerName}>{state.challenger || ' '}</div>
