@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatTime, getRemainingSec, sortEntries, useCodegolfAdminState, useRemainingSec } from "../libs/codegolf";
+import { autoSwitchIntervalSec, formatTime, getRemainingSec, sortEntries, useCodegolfAdminState, useRemainingSec, useShowIntro } from "../libs/codegolf";
 import styles from './Codegolf.module.css';
 
 const displayUrl = '/movie-player/codegolf.html';
@@ -12,6 +12,8 @@ export const Control = () => {
   }
   const remainingSec = useRemainingSec(state.timer);
   const running = state.timer.endAt !== null;
+  const auto = state.autoSwitchStartedAt !== null;
+  const showIntro = useShowIntro(state);
 
   const [minutes, setMinutes] = useState(Math.floor(state.timer.durationSec / 60));
   const [seconds, setSeconds] = useState(state.timer.durationSec % 60);
@@ -87,9 +89,10 @@ export const Control = () => {
       onChange={e => update(prev => ({...prev, intro: e.target.value}))}
     />
     <div>
-      <button onClick={() => update(prev => ({...prev, showIntro: false}))} disabled={!state.showIntro}>名前を表示</button>
-      <button onClick={() => update(prev => ({...prev, showIntro: true}))} disabled={state.showIntro}>紹介文を表示</button>
-      <span>{state.showIntro ? '紹介文を表示中' : '名前を表示中'}</span>
+      <button onClick={() => update(prev => ({...prev, showIntro: false, autoSwitchStartedAt: null}))} disabled={!auto && !state.showIntro}>名前を表示</button>
+      <button onClick={() => update(prev => ({...prev, showIntro: true, autoSwitchStartedAt: null}))} disabled={!auto && state.showIntro}>紹介文を表示</button>
+      <button onClick={() => update(prev => ({...prev, autoSwitchStartedAt: Date.now()}))} disabled={auto}>{autoSwitchIntervalSec}秒ごとに自動で切り替え</button>
+      <span>{auto ? '自動切り替え中：' : ''}{showIntro ? '紹介文を表示中' : '名前を表示中'}</span>
     </div>
 
     <h3>ランキング</h3>

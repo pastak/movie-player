@@ -24,6 +24,9 @@ export type CodegolfState = Readonly<{
   intro: string,
   // true なら挑戦者名の代わりに紹介文を表示する
   showIntro: boolean,
+  // 自動切り替えを始めた時刻（ミリ秒）。null でなければ showIntro の代わりに、
+  // この時刻から一定間隔で名前と紹介文を交互に表示する（名前から始まる）
+  autoSwitchStartedAt: number | null,
   entries: readonly CodegolfEntry[],
   // true ならスコアが小さい方を上位にする
   lowerIsBetter: boolean,
@@ -35,6 +38,7 @@ const defaultState: CodegolfState = {
   challenger: '',
   intro: '',
   showIntro: false,
+  autoSwitchStartedAt: null,
   entries: [],
   lowerIsBetter: false,
   timer: {durationSec: 600, remainingSec: 600, endAt: null},
@@ -156,4 +160,30 @@ export function useRemainingSec(timer: CodegolfTimer): number {
     return () => window.clearInterval(interval);
   }, [timer.endAt]);
   return getRemainingSec(timer, now);
+}
+
+// 自動切り替えで、名前と紹介文を入れ替える間隔
+export const autoSwitchIntervalSec = 45;
+
+// いま紹介文を表示する番かどうか。自動切り替え中は時刻から決める
+export function useShowIntro(state: CodegolfState): boolean {
+  const {showIntro, autoSwitchStartedAt} = state;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (autoSwitchStartedAt == null) return;
+    const intervalMs = autoSwitchIntervalSec * 1000;
+    let timeout: number;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      // 次に入れ替わる時刻まで待つ
+      const elapsed = Math.max(0, current - autoSwitchStartedAt);
+      timeout = window.setTimeout(tick, intervalMs - (elapsed % intervalMs) + 10);
+    };
+    tick();
+    return () => window.clearTimeout(timeout);
+  }, [autoSwitchStartedAt]);
+  if (autoSwitchStartedAt == null) return showIntro;
+  const elapsed = Math.max(0, now - autoSwitchStartedAt);
+  return Math.floor(elapsed / (autoSwitchIntervalSec * 1000)) % 2 === 1;
 }

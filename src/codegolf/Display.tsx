@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { formatTime, sortEntries, useCodegolfDisplayState, useRemainingSec } from "../libs/codegolf";
+import { formatTime, sortEntries, useCodegolfDisplayState, useRemainingSec, useShowIntro } from "../libs/codegolf";
 import { YapcBackground } from "../YapcBackground";
 import { QrCode } from "./QrCode";
 import styles from './Codegolf.module.css';
@@ -40,7 +40,7 @@ export const Display = () => {
     remainingSec === 0 ? styles.timerFinished : remainingSec <= warningSec ? styles.timerWarning : ''
   ].join(' ');
   const intro = state.intro.trim();
-  const showIntro = state.showIntro && intro !== '';
+  const showIntro = useShowIntro(state) && intro !== '';
 
   return <div className={styles.screen}>
     <YapcBackground />
